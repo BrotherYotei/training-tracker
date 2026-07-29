@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Field Ready — Training Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brown:#3D2B1F;
+    --brown-light:#5A4432;
+    --green:#3F5B3F;
+    --green-dark:#2C412C;
+    --gold:#C9A227;
+    --charcoal:#232320;
+    --paper:#EDE7D9;
+    --paper-dim:#DFD7C3;
+    --red:#8B2E2E;
+    --line:#c9bfa4;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--charcoal);
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--paper);
+    min-height:100vh;
+  }
+  .wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px;}
+
+  /* ---- Header / signature element: reticle ruler ---- */
+  header{position:relative;padding:22px 18px 18px;margin-bottom:18px;background:var(--brown);border:1px solid var(--line);}
+  header .ticks{position:absolute;left:0;right:0;top:0;height:8px;background-image:repeating-linear-gradient(90deg,var(--gold) 0 1px,transparent 1px 12px);opacity:.55;}
+  h1{font-family:'Oswald',sans-serif;font-weight:700;font-size:26px;letter-spacing:1px;margin:8px 0 2px;color:var(--paper);text-transform:uppercase;}
+  .sub{font-size:12px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;}
+
+  /* ---- Phase selector ---- */
+  .phases{display:flex;gap:8px;margin-bottom:14px;}
+  .phase-btn{flex:1;background:var(--brown-light);border:1px solid var(--line);color:var(--paper-dim);
+    font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:1px;font-size:13px;text-transform:uppercase;
+    padding:10px 6px;cursor:pointer;transition:.15s;}
+  .phase-btn.active{background:var(--green);color:#fff;border-color:var(--gold);}
+  .phase-btn:hover{filter:brightness(1.1);}
+
+  .phase-meta{font-size:12px;color:var(--paper-dim);margin-bottom:16px;line-height:1.5;border-left:2px solid var(--gold);padding-left:10px;}
+
+  /* ---- Week control ---- */
+  .weekbar{display:flex;align-items:center;justify-content:space-between;background:var(--brown);border:1px solid var(--line);padding:10px 14px;margin-bottom:16px;}
+  .weekbar .label{font-family:'Oswald',sans-serif;letter-spacing:1px;font-size:13px;text-transform:uppercase;color:var(--gold);}
+  .weekbar .ctl{display:flex;align-items:center;gap:10px;}
+  .weekbar button{background:var(--charcoal);border:1px solid var(--line);color:var(--paper);width:28px;height:28px;cursor:pointer;font-size:15px;}
+  .weekbar button:hover{background:var(--green);}
+  .weekbar .num{font-size:16px;min-width:20px;text-align:center;}
+
+  /* ---- Progress bar ---- */
+  .progress-row{display:flex;align-items:center;gap:10px;margin-bottom:18px;}
+  .progress-track{flex:1;height:10px;background:var(--brown-light);border:1px solid var(--line);position:relative;}
+  .progress-fill{height:100%;background:var(--green);}
+  .progress-label{font-size:12px;color:var(--paper-dim);white-space:nowrap;}
+
+  /* ---- Day cards ---- */
+  .day{background:var(--brown);border:1px solid var(--line);margin-bottom:10px;}
+  .day-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;}
+  .day-name{font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:1px;font-size:14px;text-transform:uppercase;}
+  .day.done .day-name{color:var(--gold);}
+  .day-check{width:22px;height:22px;border:1px solid var(--gold);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;background:transparent;color:var(--gold);font-size:14px;}
+  .day.done .day-check{background:var(--gold);color:var(--brown);}
+  .day-body{padding:0 14px 14px;font-size:13px;line-height:1.55;color:var(--paper-dim);}
+  .task-row{display:flex;gap:8px;margin-bottom:6px;}
+  .task-tag{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--charcoal);background:var(--gold);padding:2px 6px;height:fit-content;white-space:nowrap;font-family:'Oswald',sans-serif;font-weight:600;}
+  .task-tag.shoot{background:var(--green);color:#fff;}
+  .exercise-list{margin:0 0 10px;padding-left:18px;list-style:none;}
+  .exercise-list li{position:relative;margin-bottom:5px;padding-left:2px;}
+  .exercise-list li::before{content:"–";position:absolute;left:-16px;color:var(--gold);}
+
+  /* ---- Log ---- */
+  h2.section{font-family:'Oswald',sans-serif;font-size:16px;letter-spacing:1px;text-transform:uppercase;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:6px;margin:28px 0 12px;}
+  .log-form{display:flex;gap:8px;margin-bottom:12px;}
+  .log-form input{flex:1;background:var(--brown);border:1px solid var(--line);color:var(--paper);padding:10px;font-family:'IBM Plex Mono',monospace;font-size:13px;}
+  .log-form input::placeholder{color:var(--paper-dim);opacity:.6;}
+  .log-form button{background:var(--green);border:1px solid var(--gold);color:#fff;padding:0 16px;cursor:pointer;font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:1px;text-transform:uppercase;font-size:12px;}
+  .log-form button:hover{background:var(--green-dark);}
+  .log-entry{background:var(--brown);border:1px solid var(--line);border-left:3px solid var(--gold);padding:10px 12px;margin-bottom:8px;font-size:13px;display:flex;justify-content:space-between;gap:10px;}
+  .log-entry .txt{flex:1;color:var(--paper);}
+  .log-entry .meta{color:var(--paper-dim);font-size:11px;white-space:nowrap;}
+  .log-entry .del{background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;padding:0 4px;}
+  .empty{color:var(--paper-dim);font-size:12px;font-style:italic;padding:8px 0;}
+
+  .stats{display:flex;gap:10px;margin-bottom:20px;}
+  .stat{flex:1;background:var(--brown);border:1px solid var(--line);text-align:center;padding:12px 6px;}
+  .stat .n{font-family:'Oswald',sans-serif;font-size:24px;font-weight:700;color:var(--gold);}
+  .stat .l{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--paper-dim);}
+
+  footer{text-align:center;font-size:11px;color:var(--paper-dim);margin-top:24px;opacity:.6;}
+  .warn-banner{background:var(--red);color:#fff;font-size:12px;padding:8px 12px;margin-bottom:14px;border:1px solid #5a1c1c;}
+  .backup-box{background:var(--brown);border:1px solid var(--line);padding:14px;margin-bottom:8px;}
+  .backup-row{display:flex;gap:8px;margin-bottom:10px;}
+  .backup-row:last-child{margin-bottom:0;}
+  .backup-btn{background:var(--green);border:1px solid var(--gold);color:#fff;padding:9px 14px;cursor:pointer;font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:1px;text-transform:uppercase;font-size:12px;flex-shrink:0;}
+  .backup-btn:hover{background:var(--green-dark);}
+  .backup-btn.secondary{background:var(--brown-light);}
+  .code-area{width:100%;background:var(--charcoal);border:1px solid var(--line);color:var(--paper);font-family:'IBM Plex Mono',monospace;font-size:11px;padding:8px;resize:vertical;min-height:60px;}
+  .backup-hint{font-size:11px;color:var(--paper-dim);margin-top:6px;line-height:1.5;}
+  .copy-msg{font-size:11px;color:var(--gold);margin-top:4px;height:14px;}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">Loading...</div>
+
+<script>
+const PHASES = [
+  {
+    id:1, name:"Phase 1", range:"Weeks 1–8", title:"Foundation",
+    meta:"Build a fitness base and shooting fundamentals without burning out. No speed work, just quality reps.",
+    totalWeeks:8,
+    days:[
+      {d:"Mon", fLabel:"Strength: full body (45 min)",
+        f:["Goblet squat — 3x10","Romanian deadlift (dumbbell or kettlebell) — 3x10","Push-up (knee or full) — 3x10","Dumbbell row — 3x10 each side","Plank — 3x30–45 sec hold","Dead bug — 3x10 each side"],
+        s:"Dry fire, 15 min — prone and kneeling positions"},
+      {d:"Tue", fLabel:"Zone 2 cardio, 30–40 min",
+        f:["Brisk walk, easy bike, or row at conversational pace — 30–40 min continuous"],
+        s:"Rest or light dry fire, 10 min"},
+      {d:"Wed", fLabel:"Ruck, 2–3 mi at 20–25 lb",
+        f:["Rucksack carry, 20–25 lb — 2–3 miles, easy pace, focus on posture and foot care"],
+        s:"Dry fire, 15 min — natural point of aim drills"},
+      {d:"Thu", fLabel:"Strength: full body (45 min)",
+        f:["Bodyweight or box step-up — 3x10 each leg","Kettlebell swing — 3x15","Overhead press (dumbbell) — 3x10","Pull-up or assisted pull-up/band row — 3x8","Side plank — 3x20–30 sec each side","Bird dog — 3x10 each side"],
+        s:"Rest"},
+      {d:"Fri", fLabel:"Zone 2 cardio, 30 min",
+        f:["Brisk walk, easy bike, or row at conversational pace — 30 min continuous"],
+        s:"Live fire — zero confirmation and fundamentals"},
+      {d:"Sat", fLabel:"Long ruck or hike, 3–5 mi",
+        f:["Rucksack carry or hike, light pack — 3–5 miles, easy pace"],
+        s:"Dry fire, 15 min — barricade positions"},
+      {d:"Sun", fLabel:"Full rest or mobility",
+        f:["Light stretching or foam rolling, 10–15 min — hips, hamstrings, shoulders, low back"],
+        s:"Rest"},
+    ]
+  },
+  {
+    id:2, name:"Phase 2", range:"Weeks 9–16", title:"Build",
+    meta:"Add load and complexity to fitness, start shooting under mild time and position pressure.",
+    totalWeeks:8,
+    days:[
+      {d:"Mon", fLabel:"Strength: squat/deadlift focus + carries (50 min)",
+        f:["Back squat or goblet squat (heavier) — 4x8","Trap bar or conventional deadlift — 3x8","Farmer's carry, heavy dumbbells or kettlebells — 3x40 yd","Push-up or bench press — 3x10","Plank — 3x45–60 sec hold"],
+        s:"Dry fire, 15 min — transitions between positions"},
+      {d:"Tue", fLabel:"Interval training, 20 min",
+        f:["Hard effort (bike, row, or run) 20–30 sec, easy 90 sec — 6–8 rounds"],
+        s:"Rest"},
+      {d:"Wed", fLabel:"Ruck, 3–4 mi at 30–35 lb",
+        f:["Rucksack carry, 30–35 lb — 3–4 miles"],
+        s:"Live fire — positional drills with a shot timer"},
+      {d:"Thu", fLabel:"Strength: full body + odd object (45 min)",
+        f:["Sandbag or odd-object squat to shoulder — 3x8","Dumbbell row or pull-up — 4x8","Overhead press — 3x8","Sandbag carry (bear hug or shoulder) — 3x40 yd","Weighted step-up — 3x10 each leg"],
+        s:"Dry fire, 15 min — unstable platform work"},
+      {d:"Fri", fLabel:"Zone 2 cardio, 30–40 min",
+        f:["Brisk walk, easy bike, or row at conversational pace — 30–40 min"],
+        s:"Rest"},
+      {d:"Sat", fLabel:"Long ruck, 4–6 mi at 30–35 lb, or trail run",
+        f:["Rucksack carry, 30–35 lb — 4–6 miles, or trail run at easy pace"],
+        s:"Live fire — cold bore and unknown distance"},
+      {d:"Sun", fLabel:"Full rest or mobility",
+        f:["Light stretching or foam rolling, 10–15 min"],
+        s:"Rest"},
+    ]
+  },
+  {
+    id:3, name:"Phase 3", range:"Weeks 17–24+", title:"Sharpen",
+    meta:"Simulate competition conditions, dial in gear completely, taper into your first match.",
+    totalWeeks:8,
+    days:[
+      {d:"Mon", fLabel:"Strength: maintenance loads (35 min)",
+        f:["Goblet or back squat — 2x8 (moderate, not max effort)","Romanian deadlift — 2x8","Push-up — 2x10","Dumbbell row or pull-up — 2x8","Plank — 2x45 sec hold"],
+        s:"Dry fire, 15 min — full position rotation under time"},
+      {d:"Tue", fLabel:"Interval training or short trail run, 20–30 min",
+        f:["Hard effort 20–30 sec, easy 90 sec — 6–8 rounds, or an easy-paced trail run"],
+        s:"Rest"},
+      {d:"Wed", fLabel:"Ruck, 3–5 mi at competition pack weight",
+        f:["Rucksack carry at the weight you'll actually compete with — 3–5 miles"],
+        s:"Live fire — simulated stage under a timer"},
+      {d:"Thu", fLabel:"Strength: light full body (30 min)",
+        f:["Bodyweight squat or lunge — 2x12","Push-up — 2x10","Band pull-apart or row — 2x12","Farmer's carry, light — 2x40 yd"],
+        s:"Dry fire — stress inoculation, elevate HR then dry fire"},
+      {d:"Fri", fLabel:"Zone 2 cardio, 30 min",
+        f:["Brisk walk, easy bike, or row at conversational pace — 30 min"],
+        s:"Rest"},
+      {d:"Sat", fLabel:"Simulated match day",
+        f:["Ruck at match weight, then immediately move into live fire stages back to back, mimic the physical-to-precision transition"],
+        s:"Simulated match day — ruck + live fire stages"},
+      {d:"Sun", fLabel:"Full rest",
+        f:["Full rest, no training. Prioritize sleep and food."],
+        s:"Rest"},
+    ]
+  }
+];
+
+let state = {
+  phase: 1,
+  week: 1,
+  checks: {},   // key `${phase}-${week}-${day}` -> true
+  logs: []      // {id, text, date}
+};
+
+function key(phase, week, day){ return phase+"-"+week+"-"+day; }
+
+let persistenceOK = true;
+const STORAGE_KEY = 'field-ready-tracker-state';
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      state = Object.assign(state, parsed);
+    }
+  }catch(e){ /* no existing state yet, use defaults — expected on first run */ }
+  render();
+}
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if(!persistenceOK){ persistenceOK = true; render(); }
+  }catch(e){
+    if(persistenceOK){ persistenceOK = false; render(); }
+  }
+}
+
+function toggleDay(day){
+  const k = key(state.phase, state.week, day);
+  state.checks[k] = !state.checks[k];
+  saveState();
+  render();
+}
+
+function changeWeek(delta){
+  const phase = PHASES.find(p=>p.id===state.phase);
+  let w = state.week + delta;
+  if(w < 1) w = 1;
+  if(w > phase.totalWeeks) w = phase.totalWeeks;
+  state.week = w;
+  saveState();
+  render();
+}
+
+function changePhase(id){
+  state.phase = id;
+  state.week = 1;
+  saveState();
+  render();
+}
+
+function addLog(text){
+  if(!text.trim()) return;
+  state.logs.unshift({id: Date.now(), text: text.trim(), date: new Date().toLocaleDateString('en-US',{month:'short',day:'numeric'})});
+  saveState();
+  render();
+}
+
+function delLog(id){
+  state.logs = state.logs.filter(l=>l.id!==id);
+  saveState();
+  render();
+}
+
+function computeStats(){
+  let totalChecked = Object.values(state.checks).filter(Boolean).length;
+  // streak: count consecutive days (within current phase/week context) - simplified as total sessions
+  return { totalChecked, totalLogs: state.logs.length };
+}
+
+function render(){
+  const phase = PHASES.find(p=>p.id===state.phase);
+  const stats = computeStats();
+  const doneCount = phase.days.filter(day=>state.checks[key(state.phase,state.week,day.d)]).length;
+  const pct = Math.round((doneCount/7)*100);
+
+  const app = document.getElementById('app');
+  app.innerHTML = `
+    <header>
+      <div class="ticks"></div>
+      <div class="sub">PRS · ELR · Run and Gun</div>
+      <h1>Field Ready</h1>
+    </header>
+
+    ${!persistenceOK ? '<div class="warn-banner">Not saving right now, progress will reset if you close this. Everything still works this session.</div>' : ''}
+
+    <div class="phases">
+      ${PHASES.map(p=>`<button class="phase-btn ${p.id===state.phase?'active':''}" data-phase="${p.id}">${p.title}</button>`).join('')}
+    </div>
+    <div class="phase-meta">${phase.range} — ${phase.meta}</div>
+
+    <div class="weekbar">
+      <div class="label">Week</div>
+      <div class="ctl">
+        <button id="wk-minus">−</button>
+        <div class="num">${state.week} / ${phase.totalWeeks}</div>
+        <button id="wk-plus">+</button>
+      </div>
+    </div>
+
+    <div class="progress-row">
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-label">${doneCount}/7 days logged</div>
+    </div>
+
+    ${phase.days.map(day=>{
+      const k = key(state.phase, state.week, day.d);
+      const done = !!state.checks[k];
+      return `
+      <div class="day ${done?'done':''}">
+        <div class="day-head" data-day="${day.d}">
+          <div class="day-name">${day.d}</div>
+          <div class="day-check" data-day="${day.d}">${done?'✓':''}</div>
+        </div>
+        <div class="day-body">
+          <div class="task-row"><span class="task-tag">Fit</span><span>${day.fLabel}</span></div>
+          <ul class="exercise-list">
+            ${day.f.map(ex=>`<li>${ex}</li>`).join('')}
+          </ul>
+          <div class="task-row"><span class="task-tag shoot">Shoot</span><span>${day.s}</span></div>
+        </div>
+      </div>`;
+    }).join('')}
+
+    <div class="stats">
+      <div class="stat"><div class="n">${stats.totalChecked}</div><div class="l">Sessions Done</div></div>
+      <div class="stat"><div class="n">${stats.totalLogs}</div><div class="l">Log Entries</div></div>
+      <div class="stat"><div class="n">${phase.title}</div><div class="l">Current Phase</div></div>
+    </div>
+
+    <h2 class="section">Session Log</h2>
+    <div class="log-form">
+      <input id="log-input" type="text" placeholder="e.g. Ruck 3mi @ 30lb, felt strong" />
+      <button id="log-add">Add</button>
+    </div>
+    ${state.logs.length===0 ? '<div class="empty">No entries yet. Log a workout, a range session, or a note about gear.</div>' :
+      state.logs.map(l=>`
+      <div class="log-entry">
+        <div class="txt">${escapeHtml(l.text)}</div>
+        <div class="meta">${l.date}</div>
+        <button class="del" data-id="${l.id}">✕</button>
+      </div>`).join('')
+    }
+
+    <h2 class="section">Backup Code</h2>
+    <div class="backup-box">
+      <div class="backup-row">
+        <button class="backup-btn" id="export-btn">Copy Backup Code</button>
+      </div>
+      <div class="backup-row">
+        <textarea class="code-area" id="import-area" placeholder="Paste a backup code here to restore it"></textarea>
+      </div>
+      <div class="backup-row">
+        <button class="backup-btn secondary" id="import-btn">Restore From Code</button>
+      </div>
+      <div class="copy-msg" id="copy-msg"></div>
+      <div class="backup-hint">Copy the code and save it somewhere like your Notes app. If the tracker ever loses your data, paste the code back in and hit restore to get it all back.</div>
+    </div>
+
+    <footer>Data saved locally to this artifact. Adjust the plan as recovery and range access dictate.</footer>
+  `;
+
+  // wire events
+  document.querySelectorAll('.phase-btn').forEach(btn=>{
+    btn.onclick = ()=>changePhase(parseInt(btn.dataset.phase));
+  });
+  document.getElementById('wk-minus').onclick = ()=>changeWeek(-1);
+  document.getElementById('wk-plus').onclick = ()=>changeWeek(1);
+  document.querySelectorAll('.day-head, .day-check').forEach(el=>{
+    el.onclick = ()=>toggleDay(el.dataset.day);
+  });
+  document.getElementById('log-add').onclick = ()=>{
+    const input = document.getElementById('log-input');
+    addLog(input.value);
+    input.value='';
+  };
+  document.getElementById('log-input').onkeydown = (e)=>{
+    if(e.key==='Enter'){
+      addLog(e.target.value);
+      e.target.value='';
+    }
+  };
+  document.querySelectorAll('.del').forEach(btn=>{
+    btn.onclick = ()=>delLog(parseInt(btn.dataset.id));
+  });
+
+  document.getElementById('export-btn').onclick = async ()=>{
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+    const area = document.getElementById('import-area');
+    area.value = code;
+    const msg = document.getElementById('copy-msg');
+    try{
+      await navigator.clipboard.writeText(code);
+      msg.textContent = 'Copied to clipboard.';
+    }catch(e){
+      msg.textContent = 'Code generated below, select and copy it manually.';
+    }
+    setTimeout(()=>{ if(document.getElementById('copy-msg')) document.getElementById('copy-msg').textContent=''; }, 4000);
+  };
+
+  document.getElementById('import-btn').onclick = ()=>{
+    const area = document.getElementById('import-area');
+    const msg = document.getElementById('copy-msg');
+    try{
+      const parsed = JSON.parse(decodeURIComponent(escape(atob(area.value.trim()))));
+      state = Object.assign({phase:1, week:1, checks:{}, logs:[]}, parsed);
+      saveState();
+      render();
+    }catch(e){
+      msg.textContent = 'That code did not look right, double check it and try again.';
+    }
+  };
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+loadState();
+</script>
+</body>
+</html>
